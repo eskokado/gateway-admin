@@ -51,15 +51,27 @@ class GatewayAdminRoutesConfigurationTest {
 	}
 
 	@Test
-	void shouldRouteProductsImagesAndUploadRequestsToProductCatalog() {
-		RouteDefinition route = route("products-route");
+	void shouldRouteProductsImagesUploadRequestsAndCategoriesToProductCatalog() {
+		RouteDefinition route = route("product-catalog-route");
 
 		assertThat(route.getUri()).isEqualTo(URI.create("lb://product-catalog"));
 		assertThat(predicate(route, "Path").getArgs().values())
 				.contains("/api/v1/products", "/api/v1/products/**",
-						"/api/v1/upload-requests", "/api/v1/upload-requests/**");
+						"/api/v1/upload-requests", "/api/v1/upload-requests/**",
+						"/api/v1/categories/**");
 		assertThat(predicate(route, "Method").getArgs().values())
 				.containsExactlyInAnyOrder("GET", "POST", "PUT", "DELETE", "OPTIONS");
+	}
+
+	@Test
+	void shouldRouteProductListToProductCatalogWithJsonAttributeFilter() {
+		RouteDefinition route = route("product-catalog-list-route");
+
+		assertThat(route.getUri()).isEqualTo(URI.create("lb://product-catalog"));
+		assertThat(predicate(route, "Path").getArgs().values())
+				.containsExactly("/api/v1/products");
+		assertThat(route.getFilters()).extracting(FilterDefinition::getName)
+				.contains("RemoveJsonAttributesResponseBody");
 	}
 
 	@Test
